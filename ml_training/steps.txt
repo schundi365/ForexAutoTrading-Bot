@@ -1,0 +1,6 @@
+python ml_training/1_extract_data.py      # 5 min
+python ml_training/2_prepare_features.py  # 2 min
+python ml_training/3_train_xgboost.py     # 3 min
+python ml_training/4_train_lstm.py        # 20 min (now works!)
+python ml_training/5_train_ensemble.py 
+python ml_training/6_evaluate_models.py 

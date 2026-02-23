@@ -1,0 +1,37 @@
+# GEM Trading V2 - Docker Compose
+# Note: MT5 requires Windows, so bot must run on Windows host
+# This compose file is for supporting services (Redis, Dashboard, etc.)
+
+version: '3.8'
+
+services:
+  # Redis for caching (optional)
+  redis:
+    image: redis:7-alpine
+    container_name: gemtrading_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+
+  # Dashboard (future)
+  # dashboard:
+  #   build: .
+  #   container_name: gemtrading_dashboard
+  #   ports:
+  #     - "8000:8000"
+  #   environment:
+  #     - REDIS_HOST=redis
+  #     - REDIS_PORT=6379
+  #   depends_on:
+  #     - redis
+  #   restart: unless-stopped
+
+volumes:
+  redis_data:
+
+networks:
+  default:
+    name: gemtrading_network

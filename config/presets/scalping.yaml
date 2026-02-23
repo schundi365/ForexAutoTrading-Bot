@@ -1,0 +1,82 @@
+# GEM Trading V2 - Scalping Preset
+# Optimized for fast, frequent trades with tight stops
+
+# Trading Settings
+trading:
+  mode: demo
+  symbols:
+    - XAUUSD
+    - XAGUSD
+  timeframe: M1  # 1-minute for scalping
+  max_positions: 3  # Fewer positions for scalping
+
+# Risk Management
+risk:
+  risk_percentage: 0.5  # Lower risk per trade for scalping
+  max_daily_loss: 3.0  # Tighter daily limit
+  max_drawdown: 5.0  # Tighter drawdown limit
+  min_risk_reward: 1.2  # Lower R:R acceptable for scalping
+
+# Position Sizing
+position_sizing:
+  method: volatility_adaptive
+  base_lot_size: 0.01
+  max_lot_size: 0.1  # Smaller max for scalping
+
+# Strategy Settings
+strategy:
+  type: technical
+  use_multi_timeframe: false  # Single timeframe for speed
+  
+  indicators:
+    rsi:
+      period: 7  # Faster RSI for scalping
+      overbought: 75
+      oversold: 25
+    macd:
+      fast: 5
+      slow: 13
+      signal: 5
+    ema:
+      periods: [9, 21, 50]  # Faster EMAs
+    atr:
+      period: 7  # Faster ATR
+    adx:
+      period: 7
+      threshold: 20  # Lower threshold
+
+# Filters
+filters:
+  spread:
+    enabled: true
+    max_spread:
+      XAUUSD: 15  # Tighter spread for scalping
+      XAGUSD: 3
+  
+  extreme_price:
+    enabled: false  # Disable for scalping
+  
+  trading_hours:
+    enabled: true
+    allowed_hours: [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+
+# Orders
+orders:
+  slippage: 5  # Tighter slippage
+  use_trailing_stop: true
+  trailing_stop_pips: 20  # Tighter trailing stop
+
+# Data Management - REAL-TIME
+data:
+  cache_enabled: true
+  cache_duration: 5  # Short cache for real-time
+  historical_bars: 300  # Fewer bars needed
+  update_interval: 0.5  # 500ms updates
+  tick_based: true  # TICK-BASED MODE
+  min_tick_interval: 0.1  # Process ticks every 100ms
+
+# Logging
+logging:
+  level: INFO
+  file: logs/scalping.log
+  console: true

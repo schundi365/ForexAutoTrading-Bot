@@ -1,0 +1,2247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MT5 Auto Trader - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            opacity: 0.9;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: #1e293b;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        .card-header {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-header-icon {
+            font-size: 20px;
+        }
+
+        .card.bot-status {
+            background: linear-gradient(135deg, #1e293b 0%, #2d3748 100%);
+            border-left: 4px solid #3b82f6;
+        }
+
+        .card.account-status {
+            background: linear-gradient(135deg, #1e293b 0%, #2d3748 100%);
+            border-left: 4px solid #10b981;
+        }
+
+        .card.positions-status {
+            background: linear-gradient(135deg, #1e293b 0%, #2d3748 100%);
+            border-left: 4px solid #f59e0b;
+        }
+
+        .card.performance-status {
+            background: linear-gradient(135deg, #1e293b 0%, #2d3748 100%);
+            border-left: 4px solid #8b5cf6;
+        }
+
+        .stat {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #334155;
+        }
+
+        .stat:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            color: #94a3b8;
+        }
+
+        .stat-value {
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        .stat-value.positive {
+            color: #10b981;
+        }
+
+        .stat-value.negative {
+            color: #ef4444;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-badge.running {
+            background: #10b981;
+            color: white;
+        }
+
+        .status-badge.stopped {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-right: 10px;
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #334155;
+        }
+
+        th {
+            background: #0f172a;
+            color: #94a3b8;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #334155;
+        }
+
+        .log-container {
+            background: #0f172a;
+            padding: 15px;
+            border-radius: 6px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+        }
+
+        .log-line {
+            padding: 4px 0;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        .config-section {
+            margin-bottom: 20px;
+        }
+
+        .config-label {
+            display: block;
+            margin-bottom: 5px;
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .config-input {
+            width: 100%;
+            padding: 10px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            color: #e2e8f0;
+            font-size: 14px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #334155;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            border-bottom-color: #3b82f6;
+            color: #3b82f6;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💎 MT5 Auto Trader</h1>
+            <div class="subtitle">Advanced ML Trading Bot - Real-Time Monitoring</div>
+        </header>
+
+        <!-- Status Cards -->
+        <div class="grid">
+            <div class="card bot-status">
+                <div class="card-header">
+                    <span class="card-header-icon">🤖</span>
+                    Bot Status
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Status</span>
+                    <span id="bot-status" class="status-badge stopped">STOPPED</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Mode</span>
+                    <span id="bot-mode" class="stat-value">-</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Update Interval</span>
+                    <span id="bot-interval" class="stat-value">-</span>
+                </div>
+                <div class="controls">
+                    <button class="btn btn-success" onclick="controlBot('start')">Start</button>
+                    <button class="btn btn-danger" onclick="controlBot('stop')">Stop</button>
+                    <button class="btn btn-primary" onclick="controlBot('restart')">Restart</button>
+                </div>
+            </div>
+
+            <div class="card account-status">
+                <div class="card-header">
+                    <span class="card-header-icon">💰</span>
+                    Account
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Balance</span>
+                    <span id="account-balance" class="stat-value">$0.00</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Equity</span>
+                    <span id="account-equity" class="stat-value">$0.00</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Profit</span>
+                    <span id="account-profit" class="stat-value">$0.00</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Margin Level</span>
+                    <span id="account-margin" class="stat-value">0%</span>
+                </div>
+            </div>
+
+            <div class="card positions-status">
+                <div class="card-header">
+                    <span class="card-header-icon">📊</span>
+                    Positions
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Open Positions</span>
+                    <span id="positions-count" class="stat-value">0</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Total Profit</span>
+                    <span id="positions-profit" class="stat-value">$0.00</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Win Rate</span>
+                    <span id="win-rate" class="stat-value">0%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('positions')">Positions</div>
+            <div class="tab" onclick="switchTab('config')">Configuration</div>
+            <div class="tab" onclick="switchTab('history')">History</div>
+            <div class="tab" onclick="switchTab('analytics')">📊 Analytics</div>
+            <div class="tab" onclick="switchTab('mlops')">🤖 MLOps</div>
+            <div class="tab" onclick="switchTab('logs')">Logs</div>
+        </div>
+
+        <!-- Tab Contents -->
+        <div id="positions-tab" class="tab-content active">
+            <div class="card">
+                <div class="card-header">Open Positions</div>
+                <table id="positions-table">
+                    <thead>
+                        <tr>
+                            <th>Ticket</th>
+                            <th>Symbol</th>
+                            <th>Type</th>
+                            <th>Volume</th>
+                            <th>Open Price</th>
+                            <th>SL</th>
+                            <th>TP</th>
+                            <th>Profit</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="positions-body">
+                        <tr><td colspan="9" class="loading">Loading positions...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="history-tab" class="tab-content">
+            <div class="card">
+                <div class="card-header">Trade History</div>
+                <table id="history-table">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Type</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-body">
+                        <tr><td colspan="3" class="loading">Loading history...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Analytics Tab -->
+        <div id="analytics-tab" class="tab-content">
+            <!-- Performance Summary Cards -->
+            <div class="grid">
+                <div class="card">
+                    <div class="card-header">📈 Performance Summary</div>
+                    <div class="stat">
+                        <span class="stat-label">Total Trades</span>
+                        <span id="analytics-total-trades" class="stat-value">0</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Win Rate</span>
+                        <span id="analytics-win-rate" class="stat-value">0%</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Profit Factor</span>
+                        <span id="analytics-profit-factor" class="stat-value">0.00</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Total P/L</span>
+                        <span id="analytics-total-pnl" class="stat-value">$0.00</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">💰 Financial Metrics</div>
+                    <div class="stat">
+                        <span class="stat-label">Gross Profit</span>
+                        <span id="analytics-gross-profit" class="stat-value positive">$0.00</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Gross Loss</span>
+                        <span id="analytics-gross-loss" class="stat-value negative">$0.00</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Avg Win</span>
+                        <span id="analytics-avg-win" class="stat-value">$0.00</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Avg Loss</span>
+                        <span id="analytics-avg-loss" class="stat-value">$0.00</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">📊 Risk Metrics</div>
+                    <div class="stat">
+                        <span class="stat-label">Max Drawdown</span>
+                        <span id="analytics-max-dd" class="stat-value">0%</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Sharpe Ratio</span>
+                        <span id="analytics-sharpe" class="stat-value">0.00</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Best Trade</span>
+                        <span id="analytics-best-trade" class="stat-value positive">$0.00</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Worst Trade</span>
+                        <span id="analytics-worst-trade" class="stat-value negative">$0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Equity Curve Chart -->
+            <div class="card">
+                <div class="card-header">📈 Equity Curve</div>
+                <canvas id="equity-chart" style="max-height: 300px;"></canvas>
+            </div>
+
+            <!-- P/L Distribution Chart -->
+            <div class="grid" style="grid-template-columns: 1fr 1fr;">
+                <div class="card">
+                    <div class="card-header">💹 P/L Distribution</div>
+                    <canvas id="pnl-chart" style="max-height: 250px;"></canvas>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">🎯 Win/Loss Ratio</div>
+                    <canvas id="winloss-chart" style="max-height: 250px;"></canvas>
+                </div>
+            </div>
+
+            <!-- Symbol Performance -->
+            <div class="card">
+                <div class="card-header">🔍 Performance by Symbol</div>
+                <canvas id="symbol-chart" style="max-height: 300px;"></canvas>
+            </div>
+
+            <!-- Trade Timeline -->
+            <div class="card">
+                <div class="card-header">⏱️ Trade Timeline (Last 30 Days)</div>
+                <canvas id="timeline-chart" style="max-height: 250px;"></canvas>
+            </div>
+        </div>
+
+        <!-- MLOps Tab -->
+        <div id="mlops-tab" class="tab-content">
+            <!-- Model Status Cards -->
+            <div class="grid">
+                <div class="card">
+                    <div class="card-header">🤖 XGBoost Model</div>
+                    <div class="stat">
+                        <span class="stat-label">Status</span>
+                        <span id="xgb-status" class="status-badge stopped">Not Loaded</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Accuracy</span>
+                        <span id="xgb-accuracy" class="stat-value">-</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Last Trained</span>
+                        <span id="xgb-trained" class="stat-value">-</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Model Size</span>
+                        <span id="xgb-size" class="stat-value">-</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">🧠 LSTM Model</div>
+                    <div class="stat">
+                        <span class="stat-label">Status</span>
+                        <span id="lstm-status" class="status-badge stopped">Not Loaded</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Accuracy</span>
+                        <span id="lstm-accuracy" class="stat-value">-</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Last Trained</span>
+                        <span id="lstm-trained" class="stat-value">-</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Model Size</span>
+                        <span id="lstm-size" class="stat-value">-</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">🎯 Ensemble Model</div>
+                    <div class="stat">
+                        <span class="stat-label">Status</span>
+                        <span id="ensemble-status" class="status-badge stopped">Not Loaded</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Accuracy</span>
+                        <span id="ensemble-accuracy" class="stat-value">-</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Last Trained</span>
+                        <span id="ensemble-trained" class="stat-value">-</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Model Size</span>
+                        <span id="ensemble-size" class="stat-value">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Model Training -->
+            <div class="card">
+                <div class="card-header">🔄 Model Training</div>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;">
+                    <div>
+                        <h4 style="margin-bottom: 10px; color: #3b82f6;">XGBoost</h4>
+                        <button class="btn btn-primary" onclick="trainModel('xgboost')" style="width: 100%; margin-bottom: 5px;">
+                            🚀 Train XGBoost
+                        </button>
+                        <button class="btn btn-secondary" onclick="evaluateModel('xgboost')" style="width: 100%;">
+                            📊 Evaluate
+                        </button>
+                        <div id="xgb-training-status" style="margin-top: 10px; font-size: 12px; color: #94a3b8;"></div>
+                    </div>
+                    <div>
+                        <h4 style="margin-bottom: 10px; color: #3b82f6;">LSTM</h4>
+                        <button class="btn btn-primary" onclick="trainModel('lstm')" style="width: 100%; margin-bottom: 5px;">
+                            🚀 Train LSTM
+                        </button>
+                        <button class="btn btn-secondary" onclick="evaluateModel('lstm')" style="width: 100%;">
+                            📊 Evaluate
+                        </button>
+                        <div id="lstm-training-status" style="margin-top: 10px; font-size: 12px; color: #94a3b8;"></div>
+                    </div>
+                    <div>
+                        <h4 style="margin-bottom: 10px; color: #3b82f6;">Ensemble</h4>
+                        <button class="btn btn-primary" onclick="trainModel('ensemble')" style="width: 100%; margin-bottom: 5px;">
+                            🚀 Train Ensemble
+                        </button>
+                        <button class="btn btn-secondary" onclick="evaluateModel('ensemble')" style="width: 100%;">
+                            📊 Evaluate
+                        </button>
+                        <div id="ensemble-training-status" style="margin-top: 10px; font-size: 12px; color: #94a3b8;"></div>
+                    </div>
+                </div>
+                <div style="margin-top: 20px; padding: 15px; background: #0f172a; border-radius: 6px;">
+                    <button class="btn btn-success" onclick="trainAllModels()" style="margin-right: 10px;">
+                        🎯 Train All Models
+                    </button>
+                    <button class="btn btn-primary" onclick="evaluateAllModels()">
+                        📊 Evaluate All Models
+                    </button>
+                </div>
+            </div>
+
+            <!-- Model Comparison -->
+            <div class="card">
+                <div class="card-header">📊 Model Performance Comparison</div>
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="border-bottom: 2px solid #334155;">
+                            <th style="padding: 10px; text-align: left;">Model</th>
+                            <th style="padding: 10px; text-align: center;">Accuracy</th>
+                            <th style="padding: 10px; text-align: center;">Precision</th>
+                            <th style="padding: 10px; text-align: center;">Recall</th>
+                            <th style="padding: 10px; text-align: center;">F1 Score</th>
+                            <th style="padding: 10px; text-align: center;">Win Rate</th>
+                            <th style="padding: 10px; text-align: center;">Profit Factor</th>
+                        </tr>
+                    </thead>
+                    <tbody id="model-comparison-body">
+                        <tr><td colspan="7" style="text-align: center; padding: 20px; color: #94a3b8;">No evaluation data available. Train and evaluate models first.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Model Drift Detection -->
+            <div class="card">
+                <div class="card-header">
+                    🔍 Model Drift Detection
+                    <button class="btn btn-primary" onclick="checkDrift()" style="float: right; padding: 5px 15px; font-size: 12px;">
+                        🔄 Check Drift Now
+                    </button>
+                </div>
+                
+                <!-- Overall Drift Status -->
+                <div id="drift-overall-status" style="padding: 15px; background: #0f172a; border-radius: 6px; margin-bottom: 15px; display: none;">
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <div id="drift-status-icon" style="font-size: 48px;">✅</div>
+                        <div style="flex: 1;">
+                            <div style="font-size: 18px; font-weight: 600; margin-bottom: 5px;" id="drift-status-title">System Healthy</div>
+                            <div style="color: #94a3b8;" id="drift-status-message">All models performing within expected range</div>
+                            <div style="margin-top: 10px; font-size: 12px; color: #64748b;">
+                                <span id="drift-trades-analyzed">0</span> trades analyzed over last <span id="drift-period">30</span> days
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Drift Analysis Table -->
+                <div id="drift-analysis-container" style="display: none;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="border-bottom: 2px solid #334155;">
+                                <th style="padding: 10px; text-align: left;">Model</th>
+                                <th style="padding: 10px; text-align: center;">Training Acc</th>
+                                <th style="padding: 10px; text-align: center;">Live Acc</th>
+                                <th style="padding: 10px; text-align: center;">Drift %</th>
+                                <th style="padding: 10px; text-align: center;">Status</th>
+                                <th style="padding: 10px; text-align: left;">Recommendation</th>
+                            </tr>
+                        </thead>
+                        <tbody id="drift-analysis-body">
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- No Data Message -->
+                <div id="drift-no-data" style="text-align: center; padding: 40px; color: #94a3b8;">
+                    <div style="font-size: 48px; margin-bottom: 15px;">📊</div>
+                    <div style="font-size: 16px; margin-bottom: 10px;">No drift analysis available</div>
+                    <div style="font-size: 14px;">Train models and start trading to enable drift detection</div>
+                </div>
+            </div>
+
+            <!-- Data Management -->
+            <div class="card">
+                <div class="card-header">💾 Training Data Management</div>
+                <div class="grid" style="grid-template-columns: 1fr 1fr;">
+                    <div>
+                        <h4 style="margin-bottom: 10px; color: #3b82f6;">Data Extraction</h4>
+                        <div class="stat">
+                            <span class="stat-label">Available Data</span>
+                            <span id="data-available" class="stat-value">-</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Last Updated</span>
+                            <span id="data-updated" class="stat-value">-</span>
+                        </div>
+                        <button class="btn btn-primary" onclick="extractData()" style="width: 100%; margin-top: 10px;">
+                            📥 Extract New Data
+                        </button>
+                        <div id="data-extraction-status" style="margin-top: 10px; font-size: 12px; color: #94a3b8;"></div>
+                    </div>
+                    <div>
+                        <h4 style="margin-bottom: 10px; color: #3b82f6;">Feature Engineering</h4>
+                        <div class="stat">
+                            <span class="stat-label">Features</span>
+                            <span id="features-count" class="stat-value">-</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Samples</span>
+                            <span id="samples-count" class="stat-value">-</span>
+                        </div>
+                        <button class="btn btn-primary" onclick="prepareFeatures()" style="width: 100%; margin-top: 10px;">
+                            🔧 Prepare Features
+                        </button>
+                        <div id="feature-prep-status" style="margin-top: 10px; font-size: 12px; color: #94a3b8;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Model Deployment -->
+            <div class="card">
+                <div class="card-header">🚀 Model Deployment</div>
+                <div style="background: #0f172a; padding: 15px; border-radius: 6px; margin-bottom: 15px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div style="font-size: 14px; color: #94a3b8; margin-bottom: 5px;">Active Model</div>
+                            <div id="active-model" style="font-size: 18px; font-weight: 600; color: #3b82f6;">Technical Strategy</div>
+                        </div>
+                        <div>
+                            <button class="btn btn-success" onclick="deployModel()">
+                                ✅ Deploy Selected Model
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                    <label style="display: flex; align-items: center; gap: 10px; padding: 10px; background: #1e293b; border-radius: 6px; cursor: pointer;">
+                        <input type="radio" name="deploy-model" value="technical" checked>
+                        <span>Technical Only</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 10px; padding: 10px; background: #1e293b; border-radius: 6px; cursor: pointer;">
+                        <input type="radio" name="deploy-model" value="xgboost">
+                        <span>XGBoost</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 10px; padding: 10px; background: #1e293b; border-radius: 6px; cursor: pointer;">
+                        <input type="radio" name="deploy-model" value="lstm">
+                        <span>LSTM</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 10px; padding: 10px; background: #1e293b; border-radius: 6px; cursor: pointer;">
+                        <input type="radio" name="deploy-model" value="ensemble">
+                        <span>Ensemble (Recommended)</span>
+                    </label>
+                </div>
+                <div id="deployment-status" style="margin-top: 15px; padding: 10px; background: #0f172a; border-radius: 6px; font-size: 12px; color: #94a3b8;"></div>
+            </div>
+
+            <!-- Training Logs -->
+            <div class="card">
+                <div class="card-header">📝 Training Logs</div>
+                <div id="training-logs" style="background: #0f172a; padding: 15px; border-radius: 6px; max-height: 300px; overflow-y: auto; font-family: monospace; font-size: 12px; color: #94a3b8;">
+                    <div>No training logs yet. Start training a model to see logs here.</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="config-tab" class="tab-content">
+            <div class="card">
+                <div class="card-header">Symbol Selection & Optimization</div>
+                
+                <div class="config-section">
+                    <label class="config-label">Select Symbols to Trade</label>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px;">
+                        <label style="display: flex; align-items: center; gap: 5px;">
+                            <input type="checkbox" class="symbol-checkbox" value="XAUUSD" checked>
+                            <span>XAUUSD (Gold)</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 5px;">
+                            <input type="checkbox" class="symbol-checkbox" value="XAGUSD">
+                            <span>XAGUSD (Silver)</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 5px;">
+                            <input type="checkbox" class="symbol-checkbox" value="EURUSD">
+                            <span>EURUSD</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 5px;">
+                            <input type="checkbox" class="symbol-checkbox" value="GBPUSD">
+                            <span>GBPUSD</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 5px;">
+                            <input type="checkbox" class="symbol-checkbox" value="USDJPY">
+                            <span>USDJPY</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 5px;">
+                            <input type="checkbox" class="symbol-checkbox" value="BTCUSD">
+                            <span>BTCUSD</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 5px;">
+                            <input type="checkbox" class="symbol-checkbox" value="ETHUSD">
+                            <span>ETHUSD</span>
+                        </label>
+                    </div>
+                    <button class="btn btn-primary" onclick="optimizeSymbols()" style="margin-top: 10px;">
+                        🎯 Auto-Optimize Settings for Selected Symbols
+                    </button>
+                    <small style="color: #94a3b8; display: block; margin-top: 5px;">
+                        Auto-optimization will set best timeframe, risk, and strategy for your selected symbols
+                    </small>
+                </div>
+                
+                <div id="optimization-result" style="display: none; background: #1e293b; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+                    <h4 style="color: #3b82f6; margin-bottom: 10px;">📊 Recommended Settings</h4>
+                    <div id="optimization-details"></div>
+                    <button class="btn btn-success" onclick="applyOptimization()" style="margin-top: 10px;">
+                        ✅ Apply These Settings
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Basic Settings -->
+            <div class="card">
+                <div class="card-header">⚙️ Basic Settings</div>
+                
+                <div class="config-section">
+                    <label class="config-label">Bot Mode</label>
+                    <select id="config-bot-mode" class="config-input">
+                        <option value="realtime">Real-time (Tick-based, recommended for scalping)</option>
+                        <option value="standard">Standard (Time-based polling)</option>
+                    </select>
+                    <small style="color: #94a3b8; display: block; margin-top: 5px;">
+                        Real-time mode processes every price tick (~100ms-1s). Standard mode checks every N seconds.
+                    </small>
+                </div>
+                
+                <div class="config-section">
+                    <label class="config-label">Strategy Type</label>
+                    <select id="config-strategy-type" class="config-input">
+                        <option value="technical">Technical (Indicators only)</option>
+                        <option value="ml">ML (Machine Learning only)</option>
+                        <option value="ensemble">Ensemble (ML + Technical, recommended)</option>
+                    </select>
+                    <small style="color: #94a3b8; display: block; margin-top: 5px;">
+                        Ensemble combines ML predictions with technical analysis for best results.
+                    </small>
+                </div>
+                
+                <div class="config-section">
+                    <label class="config-label">Timeframe</label>
+                    <select id="config-timeframe" class="config-input">
+                        <option value="M1">M1 (1 minute)</option>
+                        <option value="M5">M5 (5 minutes)</option>
+                        <option value="M15">M15 (15 minutes)</option>
+                        <option value="M30">M30 (30 minutes)</option>
+                        <option value="H1">H1 (1 hour)</option>
+                    </select>
+                </div>
+                
+                <div class="config-section">
+                    <label class="config-label">Max Positions</label>
+                    <input type="number" id="config-max-positions" class="config-input" placeholder="5">
+                </div>
+                
+                <div class="config-section">
+                    <label class="config-label">Update Interval (seconds)</label>
+                    <input type="number" id="config-interval" class="config-input" placeholder="60">
+                    <small style="color: #94a3b8; display: block; margin-top: 5px;">
+                        Only used in Standard mode. Real-time mode ignores this setting.
+                    </small>
+                </div>
+            </div>
+            
+            <!-- Risk Management -->
+            <div class="card">
+                <div class="card-header">💰 Risk Management</div>
+                
+                <div class="config-section">
+                    <label class="config-label">Risk Percentage per Trade</label>
+                    <input type="number" id="config-risk" class="config-input" step="0.1" placeholder="1.0">
+                    <small style="color: #94a3b8; display: block; margin-top: 5px;">
+                        Percentage of account balance to risk per trade (e.g., 1.0 = 1%)
+                    </small>
+                </div>
+                
+                <div class="config-section">
+                    <label class="config-label">Max Daily Loss (%)</label>
+                    <input type="number" id="config-max-daily-loss" class="config-input" step="0.1" placeholder="5.0">
+                </div>
+                
+                <div class="config-section">
+                    <label class="config-label">Max Drawdown (%)</label>
+                    <input type="number" id="config-max-drawdown" class="config-input" step="0.1" placeholder="10.0">
+                </div>
+                
+                <div class="config-section">
+                    <label class="config-label">Min Risk/Reward Ratio</label>
+                    <input type="number" id="config-min-rr" class="config-input" step="0.1" placeholder="1.5">
+                </div>
+            </div>
+            
+            <!-- Phase 4: Advanced Features -->
+            <div class="card">
+                <div class="card-header">🚀 Phase 4: Advanced Features</div>
+                
+                <!-- Multi-Timeframe Analysis -->
+                <div class="config-section">
+                    <label style="display: flex; align-items: center; gap: 10px;">
+                        <input type="checkbox" id="config-mtf-enabled">
+                        <span class="config-label" style="margin: 0;">Enable Multi-Timeframe Analysis</span>
+                    </label>
+                    <small style="color: #94a3b8; display: block; margin-top: 5px;">
+                        Analyzes multiple timeframes simultaneously for better signal confirmation
+                    </small>
+                </div>
+                
+                <div class="config-section">
+                    <label class="config-label">Multi-Timeframe Periods</label>
+                    <div style="display: flex; gap: 10px;">
+                        <label><input type="checkbox" class="mtf-checkbox" value="M1"> M1</label>
+                        <label><input type="checkbox" class="mtf-checkbox" value="M5"> M5</label>
+                        <label><input type="checkbox" class="mtf-checkbox" value="M15"> M15</label>
+                        <label><input type="checkbox" class="mtf-checkbox" value="M30"> M30</label>
+                        <label><input type="checkbox" class="mtf-checkbox" value="H1"> H1</label>
+                        <label><input type="checkbox" class="mtf-checkbox" value="H4"> H4</label>
+                    </div>
+                </div>
+                
+                <div class="config-section">
+                    <label class="config-label">Min Agreement Threshold (0-1)</label>
+                    <input type="number" id="config-mtf-agreement" class="config-input" step="0.1" min="0" max="1" placeholder="0.6">
+                    <small style="color: #94a3b8; display: block; margin-top: 5px;">
+                        Minimum percentage of timeframes that must agree (0.6 = 60%)
+                    </small>
+                </div>
+                
+                <!-- Pattern Recognition -->
+                <div class="config-section">
+                    <label style="display: flex; align-items: center; gap: 10px;">
+                        <input type="checkbox" id="config-pattern-enabled">
+                        <span class="config-label" style="margin: 0;">Enable Pattern Recognition</span>
+                    </label>
+                    <small style="color: #94a3b8; display: block; margin-top: 5px;">
+                        Detects candlestick patterns for signal confirmation
+                    </small>
+                </div>
+                
+                <div class="config-section">
+                    <label style="display: flex; align-items: center; gap: 10px;">
+                        <input type="checkbox" id="config-pattern-candlestick">
+                        <span class="config-label" style="margin: 0;">Use Candlestick Patterns</span>
+                    </label>
+                </div>
+                
+                <div class="config-section">
+                    <label style="display: flex; align-items: center; gap: 10px;">
+                        <input type="checkbox" id="config-pattern-sr">
+                        <span class="config-label" style="margin: 0;">Use Support/Resistance</span>
+                    </label>
+                </div>
+                
+                <!-- Market Regime Detection -->
+                <div class="config-section">
+                    <label style="display: flex; align-items: center; gap: 10px;">
+                        <input type="checkbox" id="config-regime-enabled">
+                        <span class="config-label" style="margin: 0;">Enable Market Regime Detection</span>
+                    </label>
+                    <small style="color: #94a3b8; display: block; margin-top: 5px;">
+                        Avoids trading in unfavorable market conditions
+                    </small>
+                </div>
+                
+                <div class="config-section">
+                    <label style="display: flex; align-items: center; gap: 10px;">
+                        <input type="checkbox" id="config-regime-avoid-ranging">
+                        <span class="config-label" style="margin: 0;">Avoid Ranging Markets</span>
+                    </label>
+                </div>
+                
+                <div class="config-section">
+                    <label style="display: flex; align-items: center; gap: 10px;">
+                        <input type="checkbox" id="config-regime-avoid-volatility">
+                        <span class="config-label" style="margin: 0;">Avoid Extreme Volatility</span>
+                    </label>
+                </div>
+                
+                <div class="config-section">
+                    <label class="config-label">Min Trend Strength (ADX)</label>
+                    <input type="number" id="config-regime-trend-strength" class="config-input" placeholder="20">
+                    <small style="color: #94a3b8; display: block; margin-top: 5px;">
+                        Minimum ADX value to consider market trending (typically 20-25)
+                    </small>
+                </div>
+                
+                <!-- Volatility-Adaptive Sizing -->
+                <div class="config-section">
+                    <label style="display: flex; align-items: center; gap: 10px;">
+                        <input type="checkbox" id="config-vol-sizing-enabled">
+                        <span class="config-label" style="margin: 0;">Enable Volatility-Adaptive Sizing</span>
+                    </label>
+                    <small style="color: #94a3b8; display: block; margin-top: 5px;">
+                        Adjusts position size based on market volatility
+                    </small>
+                </div>
+                
+                <div class="config-section">
+                    <label class="config-label">Low Volatility Multiplier</label>
+                    <input type="number" id="config-vol-low" class="config-input" step="0.1" placeholder="1.2">
+                    <small style="color: #94a3b8; display: block; margin-top: 5px;">
+                        Increase position size in low volatility (e.g., 1.2 = 20% larger)
+                    </small>
+                </div>
+                
+                <div class="config-section">
+                    <label class="config-label">Normal Volatility Multiplier</label>
+                    <input type="number" id="config-vol-normal" class="config-input" step="0.1" placeholder="1.0">
+                </div>
+                
+                <div class="config-section">
+                    <label class="config-label">High Volatility Multiplier</label>
+                    <input type="number" id="config-vol-high" class="config-input" step="0.1" placeholder="0.7">
+                    <small style="color: #94a3b8; display: block; margin-top: 5px;">
+                        Reduce position size in high volatility (e.g., 0.7 = 30% smaller)
+                    </small>
+                </div>
+                
+                <div class="config-section">
+                    <label class="config-label">Extreme Volatility Multiplier</label>
+                    <input type="number" id="config-vol-extreme" class="config-input" step="0.1" placeholder="0.5">
+                </div>
+            </div>
+            
+            <!-- Technical Indicators -->
+            <div class="card">
+                <div class="card-header">📊 Technical Indicators</div>
+                
+                <div class="config-section">
+                    <label class="config-label">RSI Period</label>
+                    <input type="number" id="config-rsi-period" class="config-input" placeholder="14">
+                </div>
+                
+                <div class="config-section">
+                    <label class="config-label">RSI Overbought Level</label>
+                    <input type="number" id="config-rsi-overbought" class="config-input" placeholder="70">
+                </div>
+                
+                <div class="config-section">
+                    <label class="config-label">RSI Oversold Level</label>
+                    <input type="number" id="config-rsi-oversold" class="config-input" placeholder="30">
+                </div>
+                
+                <div class="config-section">
+                    <label class="config-label">MACD Fast Period</label>
+                    <input type="number" id="config-macd-fast" class="config-input" placeholder="12">
+                </div>
+                
+                <div class="config-section">
+                    <label class="config-label">MACD Slow Period</label>
+                    <input type="number" id="config-macd-slow" class="config-input" placeholder="26">
+                </div>
+                
+                <div class="config-section">
+                    <label class="config-label">MACD Signal Period</label>
+                    <input type="number" id="config-macd-signal" class="config-input" placeholder="9">
+                </div>
+                
+                <div class="config-section">
+                    <label class="config-label">ATR Period</label>
+                    <input type="number" id="config-atr-period" class="config-input" placeholder="14">
+                </div>
+                
+                <div class="config-section">
+                    <label class="config-label">ADX Period</label>
+                    <input type="number" id="config-adx-period" class="config-input" placeholder="14">
+                </div>
+                
+                <div class="config-section">
+                    <label class="config-label">ADX Threshold</label>
+                    <input type="number" id="config-adx-threshold" class="config-input" placeholder="25">
+                </div>
+            </div>
+            
+            <!-- Phase 6: Production Features -->
+            <div class="card">
+                <div class="card-header">🔔 Phase 6: Notifications & Database</div>
+                
+                <!-- Database -->
+                <div class="config-section">
+                    <label style="display: flex; align-items: center; gap: 10px;">
+                        <input type="checkbox" id="config-db-enabled">
+                        <span class="config-label" style="margin: 0;">Enable Database</span>
+                    </label>
+                    <small style="color: #94a3b8; display: block; margin-top: 5px;">
+                        Save all trades and signals to database for analysis
+                    </small>
+                </div>
+                
+                <div class="config-section">
+                    <label class="config-label">Database Path</label>
+                    <input type="text" id="config-db-path" class="config-input" placeholder="data/trading.db">
+                </div>
+                
+                <div class="config-section">
+                    <label style="display: flex; align-items: center; gap: 10px;">
+                        <input type="checkbox" id="config-db-save-trades">
+                        <span class="config-label" style="margin: 0;">Save Trades</span>
+                    </label>
+                </div>
+                
+                <div class="config-section">
+                    <label style="display: flex; align-items: center; gap: 10px;">
+                        <input type="checkbox" id="config-db-save-signals">
+                        <span class="config-label" style="margin: 0;">Save Signals</span>
+                    </label>
+                </div>
+                
+                <!-- Telegram Notifications -->
+                <div class="config-section">
+                    <label style="display: flex; align-items: center; gap: 10px;">
+                        <input type="checkbox" id="config-telegram-enabled">
+                        <span class="config-label" style="margin: 0;">Enable Telegram Notifications</span>
+                    </label>
+                </div>
+                
+                <div class="config-section">
+                    <label class="config-label">Telegram Bot Token</label>
+                    <input type="text" id="config-telegram-token" class="config-input" placeholder="Your bot token from @BotFather">
+                </div>
+                
+                <div class="config-section">
+                    <label class="config-label">Telegram Chat ID</label>
+                    <input type="text" id="config-telegram-chat" class="config-input" placeholder="Your chat ID from @userinfobot">
+                </div>
+                
+                <!-- Email Notifications -->
+                <div class="config-section">
+                    <label style="display: flex; align-items: center; gap: 10px;">
+                        <input type="checkbox" id="config-email-enabled">
+                        <span class="config-label" style="margin: 0;">Enable Email Notifications</span>
+                    </label>
+                </div>
+                
+                <div class="config-section">
+                    <label class="config-label">SMTP Server</label>
+                    <input type="text" id="config-email-server" class="config-input" placeholder="smtp.gmail.com">
+                </div>
+                
+                <div class="config-section">
+                    <label class="config-label">SMTP Port</label>
+                    <input type="number" id="config-email-port" class="config-input" placeholder="587">
+                </div>
+                
+                <div class="config-section">
+                    <label class="config-label">Email Username</label>
+                    <input type="text" id="config-email-username" class="config-input" placeholder="your.email@gmail.com">
+                </div>
+                
+                <div class="config-section">
+                    <label class="config-label">Email Password</label>
+                    <input type="password" id="config-email-password" class="config-input" placeholder="App password (not regular password)">
+                </div>
+                
+                <div class="config-section">
+                    <label class="config-label">Send To Email</label>
+                    <input type="text" id="config-email-to" class="config-input" placeholder="your.email@gmail.com">
+                </div>
+            </div>
+            
+            <!-- Save Button -->
+            <div class="card">
+                <button class="btn btn-success" onclick="saveConfig()" style="width: 100%; font-size: 16px; padding: 15px;">
+                    💾 Save All Configuration
+                </button>
+                <small style="color: #f59e0b; display: block; margin-top: 10px; text-align: center;">
+                    ⚠️ Bot restart required after changing Bot Mode, Strategy Type, or Phase 4/6 features
+                </small>
+            </div>
+        </div>
+
+        <div id="logs-tab" class="tab-content">
+            <div class="card">
+                <div class="card-header">Recent Logs</div>
+                <div class="log-container" id="logs-container">
+                    <div class="loading">Loading logs...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let ws = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStatus();
+            loadPositions();
+            loadHistory();
+            loadConfig();
+            loadLogs();
+            connectWebSocket();
+            
+            // Auto-refresh every 5 seconds
+            setInterval(loadStatus, 5000);
+            setInterval(loadPositions, 10000);
+        });
+
+        // WebSocket connection
+        function connectWebSocket() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            ws = new WebSocket(`${protocol}//${window.location.host}/ws`);
+            
+            ws.onmessage = function(event) {
+                const data = JSON.parse(event.data);
+                if (data.type === 'status_update') {
+                    updateStatus(data.data);
+                }
+            };
+            
+            ws.onclose = function() {
+                setTimeout(connectWebSocket, 5000);
+            };
+        }
+
+        // Load status
+        async function loadStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+                updateStatus(data);
+            } catch (error) {
+                console.error('Error loading status:', error);
+            }
+        }
+
+        // Update status display
+        function updateStatus(data) {
+            // Bot status
+            const botStatus = document.getElementById('bot-status');
+            if (data.bot.running) {
+                botStatus.textContent = 'RUNNING';
+                botStatus.className = 'status-badge running';
+            } else {
+                botStatus.textContent = 'STOPPED';
+                botStatus.className = 'status-badge stopped';
+            }
+            
+            // Show bot mode (realtime or standard)
+            const botMode = data.bot.bot_mode || 'realtime';
+            const modeDisplay = botMode === 'realtime' ? 'REAL-TIME (Tick-based)' : 'STANDARD (Time-based)';
+            document.getElementById('bot-mode').textContent = modeDisplay;
+            
+            // Show update interval
+            const intervalDisplay = data.bot.tick_based ? 'TICK-BASED (~100ms-1s)' : `${data.bot.update_interval}s`;
+            document.getElementById('bot-interval').textContent = intervalDisplay;
+            
+            // Account
+            if (data.account) {
+                document.getElementById('account-balance').textContent = `$${data.account.balance.toFixed(2)}`;
+                document.getElementById('account-equity').textContent = `$${data.account.equity.toFixed(2)}`;
+                
+                const profit = data.account.profit;
+                const profitEl = document.getElementById('account-profit');
+                profitEl.textContent = `$${profit.toFixed(2)}`;
+                profitEl.className = `stat-value ${profit >= 0 ? 'positive' : 'negative'}`;
+                
+                document.getElementById('account-margin').textContent = `${data.account.margin_level.toFixed(2)}%`;
+            }
+            
+            // Positions
+            document.getElementById('positions-count').textContent = data.positions.count;
+            
+            const posProfit = data.positions.total_profit;
+            const posProfitEl = document.getElementById('positions-profit');
+            posProfitEl.textContent = `$${posProfit.toFixed(2)}`;
+            posProfitEl.className = `stat-value ${posProfit >= 0 ? 'positive' : 'negative'}`;
+        }
+
+        // Load positions
+        async function loadPositions() {
+            try {
+                const response = await fetch('/api/positions');
+                const data = await response.json();
+                
+                const tbody = document.getElementById('positions-body');
+                if (data.positions.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#94a3b8;">No open positions</td></tr>';
+                } else {
+                    tbody.innerHTML = data.positions.map(pos => `
+                        <tr>
+                            <td>${pos.ticket}</td>
+                            <td>${pos.symbol}</td>
+                            <td>${pos.type === 0 ? 'BUY' : 'SELL'}</td>
+                            <td>${pos.volume}</td>
+                            <td>${pos.price_open.toFixed(5)}</td>
+                            <td>${pos.sl.toFixed(5)}</td>
+                            <td>${pos.tp.toFixed(5)}</td>
+                            <td class="${pos.profit >= 0 ? 'positive' : 'negative'}">$${pos.profit.toFixed(2)}</td>
+                            <td><button class="btn btn-danger" onclick="closePosition(${pos.ticket})">Close</button></td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading positions:', error);
+            }
+        }
+
+        // Load history
+        async function loadHistory() {
+            try {
+                const response = await fetch('/api/history?limit=50');
+                const data = await response.json();
+                
+                const tbody = document.getElementById('history-body');
+                if (data.trades.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:#94a3b8;">No trade history</td></tr>';
+                } else {
+                    tbody.innerHTML = data.trades.map(trade => `
+                        <tr>
+                            <td>${trade.timestamp}</td>
+                            <td>${trade.type}</td>
+                            <td>${trade.message}</td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading history:', error);
+            }
+        }
+
+        // Load config
+        async function loadConfig() {
+            try {
+                const response = await fetch('/api/config');
+                const data = await response.json();
+                
+                // Load symbols - check checkboxes
+                const symbols = data.config.trading.symbols || [];
+                document.querySelectorAll('.symbol-checkbox').forEach(cb => {
+                    cb.checked = symbols.includes(cb.value);
+                });
+                
+                // Basic settings
+                document.getElementById('config-timeframe').value = data.config.trading.timeframe;
+                document.getElementById('config-risk').value = data.config.risk.risk_percentage;
+                document.getElementById('config-max-positions').value = data.config.trading.max_positions;
+                document.getElementById('config-interval').value = data.config.data.update_interval;
+                document.getElementById('config-bot-mode').value = data.config.trading.bot_mode || 'realtime';
+                document.getElementById('config-strategy-type').value = data.config.strategy.type || 'technical';
+                
+                // Risk management
+                document.getElementById('config-max-daily-loss').value = data.config.risk.max_daily_loss || 5.0;
+                document.getElementById('config-max-drawdown').value = data.config.risk.max_drawdown || 10.0;
+                document.getElementById('config-min-rr').value = data.config.risk.min_risk_reward || 1.5;
+                
+                // Phase 4: Multi-timeframe
+                const mtf = data.config.multi_timeframe || {};
+                document.getElementById('config-mtf-enabled').checked = mtf.enabled || false;
+                document.getElementById('config-mtf-agreement').value = mtf.min_agreement || 0.6;
+                const mtfTimeframes = mtf.timeframes || ['M5', 'M15', 'M30'];
+                document.querySelectorAll('.mtf-checkbox').forEach(cb => {
+                    cb.checked = mtfTimeframes.includes(cb.value);
+                });
+                
+                // Phase 4: Pattern recognition
+                const pattern = data.config.pattern_recognition || {};
+                document.getElementById('config-pattern-enabled').checked = pattern.enabled || false;
+                document.getElementById('config-pattern-candlestick').checked = pattern.use_candlestick !== false;
+                document.getElementById('config-pattern-sr').checked = pattern.use_support_resistance !== false;
+                
+                // Phase 4: Market regime
+                const regime = data.config.market_regime || {};
+                document.getElementById('config-regime-enabled').checked = regime.enabled || false;
+                document.getElementById('config-regime-avoid-ranging').checked = regime.avoid_ranging !== false;
+                document.getElementById('config-regime-avoid-volatility').checked = regime.avoid_extreme_volatility !== false;
+                document.getElementById('config-regime-trend-strength').value = regime.min_trend_strength || 20;
+                
+                // Phase 4: Volatility sizing
+                const volSizing = data.config.volatility_sizing || {};
+                document.getElementById('config-vol-sizing-enabled').checked = volSizing.enabled || false;
+                document.getElementById('config-vol-low').value = volSizing.low_vol_multiplier || 1.2;
+                document.getElementById('config-vol-normal').value = volSizing.normal_vol_multiplier || 1.0;
+                document.getElementById('config-vol-high').value = volSizing.high_vol_multiplier || 0.7;
+                document.getElementById('config-vol-extreme').value = volSizing.extreme_vol_multiplier || 0.5;
+                
+                // Technical indicators
+                const indicators = data.config.strategy.indicators || {};
+                document.getElementById('config-rsi-period').value = indicators.rsi?.period || 14;
+                document.getElementById('config-rsi-overbought').value = indicators.rsi?.overbought || 70;
+                document.getElementById('config-rsi-oversold').value = indicators.rsi?.oversold || 30;
+                document.getElementById('config-macd-fast').value = indicators.macd?.fast || 12;
+                document.getElementById('config-macd-slow').value = indicators.macd?.slow || 26;
+                document.getElementById('config-macd-signal').value = indicators.macd?.signal || 9;
+                document.getElementById('config-atr-period').value = indicators.atr?.period || 14;
+                document.getElementById('config-adx-period').value = indicators.adx?.period || 14;
+                document.getElementById('config-adx-threshold').value = indicators.adx?.threshold || 25;
+                
+                // Phase 6: Database
+                const db = data.config.database || {};
+                document.getElementById('config-db-enabled').checked = db.enabled !== false;
+                document.getElementById('config-db-path').value = db.path || 'data/trading.db';
+                document.getElementById('config-db-save-trades').checked = db.save_trades !== false;
+                document.getElementById('config-db-save-signals').checked = db.save_signals !== false;
+                
+                // Phase 6: Notifications
+                const telegram = data.config.notifications?.telegram || {};
+                document.getElementById('config-telegram-enabled').checked = telegram.enabled || false;
+                document.getElementById('config-telegram-token').value = telegram.bot_token || '';
+                document.getElementById('config-telegram-chat').value = telegram.chat_id || '';
+                
+                const email = data.config.notifications?.email || {};
+                document.getElementById('config-email-enabled').checked = email.enabled || false;
+                document.getElementById('config-email-server').value = email.smtp_server || 'smtp.gmail.com';
+                document.getElementById('config-email-port').value = email.smtp_port || 587;
+                document.getElementById('config-email-username').value = email.username || '';
+                document.getElementById('config-email-password').value = email.password || '';
+                document.getElementById('config-email-to').value = email.to_address || '';
+                
+            } catch (error) {
+                console.error('Error loading config:', error);
+            }
+        }
+        
+        // Optimize symbols
+        async function optimizeSymbols() {
+            try {
+                // Get selected symbols
+                const symbols = Array.from(document.querySelectorAll('.symbol-checkbox:checked'))
+                    .map(cb => cb.value);
+                
+                if (symbols.length === 0) {
+                    alert('Please select at least one symbol');
+                    return;
+                }
+                
+                // Get optimization
+                const response = await fetch('/api/symbols/optimize', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(symbols)
+                });
+                const data = await response.json();
+                
+                // Show results
+                const recommended = data.optimization.recommended;
+                const resultDiv = document.getElementById('optimization-result');
+                const detailsDiv = document.getElementById('optimization-details');
+                
+                detailsDiv.innerHTML = `
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+                        <div><strong>Symbols:</strong> ${symbols.join(', ')}</div>
+                        <div><strong>Timeframe:</strong> ${recommended.timeframe}</div>
+                        <div><strong>Risk %:</strong> ${recommended.risk_percentage}</div>
+                        <div><strong>Strategy:</strong> ${recommended.strategy_type}</div>
+                        <div><strong>Bot Mode:</strong> ${recommended.bot_mode}</div>
+                        <div><strong>Volatility:</strong> ${recommended.high_volatility ? 'High' : 'Normal'}</div>
+                    </div>
+                `;
+                
+                resultDiv.style.display = 'block';
+                
+                // Store for apply function
+                window.optimizedSymbols = symbols;
+                
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+        
+        // Apply optimization
+        async function applyOptimization() {
+            try {
+                if (!window.optimizedSymbols) {
+                    alert('Please run optimization first');
+                    return;
+                }
+                
+                const response = await fetch('/api/symbols/apply', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(window.optimizedSymbols)
+                });
+                const data = await response.json();
+                
+                alert(data.message + '\n\nPlease restart the bot to apply changes.');
+                
+                // Reload config to show new values
+                loadConfig();
+                
+                // Hide optimization result
+                document.getElementById('optimization-result').style.display = 'none';
+                
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        // Load logs
+        async function loadLogs() {
+            try {
+                const response = await fetch('/api/logs?lines=50');
+                const data = await response.json();
+                
+                const container = document.getElementById('logs-container');
+                container.innerHTML = data.logs.map(log => `<div class="log-line">${log}</div>`).join('');
+                container.scrollTop = container.scrollHeight;
+            } catch (error) {
+                console.error('Error loading logs:', error);
+            }
+        }
+
+        // Control bot
+        async function controlBot(action) {
+            try {
+                const response = await fetch('/api/bot/control', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({action})
+                });
+                const data = await response.json();
+                alert(data.message);
+                setTimeout(loadStatus, 2000);
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        // Close position
+        async function closePosition(ticket) {
+            if (!confirm(`Close position ${ticket}?`)) return;
+            
+            try {
+                const response = await fetch(`/api/positions/${ticket}/close`, {method: 'POST'});
+                const data = await response.json();
+                alert(data.message);
+                loadPositions();
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        // Save config
+        async function saveConfig() {
+            try {
+                // Get selected symbols
+                const symbols = Array.from(document.querySelectorAll('.symbol-checkbox:checked'))
+                    .map(cb => cb.value);
+                
+                if (symbols.length === 0) {
+                    alert('Please select at least one symbol');
+                    return;
+                }
+                
+                // Get selected MTF timeframes
+                const mtfTimeframes = Array.from(document.querySelectorAll('.mtf-checkbox:checked'))
+                    .map(cb => cb.value);
+                
+                const config = {
+                    trading: {
+                        symbols: symbols,
+                        timeframe: document.getElementById('config-timeframe').value,
+                        max_positions: parseInt(document.getElementById('config-max-positions').value),
+                        bot_mode: document.getElementById('config-bot-mode').value
+                    },
+                    strategy: {
+                        type: document.getElementById('config-strategy-type').value,
+                        indicators: {
+                            rsi: {
+                                period: parseInt(document.getElementById('config-rsi-period').value),
+                                overbought: parseInt(document.getElementById('config-rsi-overbought').value),
+                                oversold: parseInt(document.getElementById('config-rsi-oversold').value)
+                            },
+                            macd: {
+                                fast: parseInt(document.getElementById('config-macd-fast').value),
+                                slow: parseInt(document.getElementById('config-macd-slow').value),
+                                signal: parseInt(document.getElementById('config-macd-signal').value)
+                            },
+                            atr: {
+                                period: parseInt(document.getElementById('config-atr-period').value)
+                            },
+                            adx: {
+                                period: parseInt(document.getElementById('config-adx-period').value),
+                                threshold: parseInt(document.getElementById('config-adx-threshold').value)
+                            }
+                        }
+                    },
+                    risk: {
+                        risk_percentage: parseFloat(document.getElementById('config-risk').value),
+                        max_daily_loss: parseFloat(document.getElementById('config-max-daily-loss').value),
+                        max_drawdown: parseFloat(document.getElementById('config-max-drawdown').value),
+                        min_risk_reward: parseFloat(document.getElementById('config-min-rr').value)
+                    },
+                    data: {
+                        update_interval: parseInt(document.getElementById('config-interval').value)
+                    },
+                    // Phase 4: Advanced Features
+                    multi_timeframe: {
+                        enabled: document.getElementById('config-mtf-enabled').checked,
+                        timeframes: mtfTimeframes.length > 0 ? mtfTimeframes : ['M5', 'M15', 'M30'],
+                        min_agreement: parseFloat(document.getElementById('config-mtf-agreement').value)
+                    },
+                    pattern_recognition: {
+                        enabled: document.getElementById('config-pattern-enabled').checked,
+                        use_candlestick: document.getElementById('config-pattern-candlestick').checked,
+                        use_support_resistance: document.getElementById('config-pattern-sr').checked
+                    },
+                    market_regime: {
+                        enabled: document.getElementById('config-regime-enabled').checked,
+                        avoid_ranging: document.getElementById('config-regime-avoid-ranging').checked,
+                        avoid_extreme_volatility: document.getElementById('config-regime-avoid-volatility').checked,
+                        min_trend_strength: parseInt(document.getElementById('config-regime-trend-strength').value)
+                    },
+                    volatility_sizing: {
+                        enabled: document.getElementById('config-vol-sizing-enabled').checked,
+                        low_vol_multiplier: parseFloat(document.getElementById('config-vol-low').value),
+                        normal_vol_multiplier: parseFloat(document.getElementById('config-vol-normal').value),
+                        high_vol_multiplier: parseFloat(document.getElementById('config-vol-high').value),
+                        extreme_vol_multiplier: parseFloat(document.getElementById('config-vol-extreme').value)
+                    },
+                    // Phase 6: Production Features
+                    database: {
+                        enabled: document.getElementById('config-db-enabled').checked,
+                        path: document.getElementById('config-db-path').value,
+                        save_trades: document.getElementById('config-db-save-trades').checked,
+                        save_signals: document.getElementById('config-db-save-signals').checked
+                    },
+                    notifications: {
+                        telegram: {
+                            enabled: document.getElementById('config-telegram-enabled').checked,
+                            bot_token: document.getElementById('config-telegram-token').value,
+                            chat_id: document.getElementById('config-telegram-chat').value
+                        },
+                        email: {
+                            enabled: document.getElementById('config-email-enabled').checked,
+                            smtp_server: document.getElementById('config-email-server').value,
+                            smtp_port: parseInt(document.getElementById('config-email-port').value),
+                            username: document.getElementById('config-email-username').value,
+                            password: document.getElementById('config-email-password').value,
+                            to_address: document.getElementById('config-email-to').value
+                        }
+                    }
+                };
+                
+                const response = await fetch('/api/config', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({config})
+                });
+                const data = await response.json();
+                alert(data.message);
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        // Switch tabs
+        function switchTab(tab) {
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.getElementById(`${tab}-tab`).classList.add('active');
+            
+            // Load data for tab
+            if (tab === 'history') loadHistory();
+            if (tab === 'logs') loadLogs();
+            if (tab === 'analytics') loadAnalytics();
+            if (tab === 'mlops') loadMLOps();
+        }
+
+        // Analytics Charts
+        let equityChart, pnlChart, winlossChart, symbolChart, timelineChart;
+
+        async function loadAnalytics() {
+            try {
+                const response = await fetch('/api/analytics');
+                const data = await response.json();
+                
+                // Update summary cards
+                document.getElementById('analytics-total-trades').textContent = data.total_trades || 0;
+                document.getElementById('analytics-win-rate').textContent = `${(data.win_rate * 100).toFixed(1)}%`;
+                document.getElementById('analytics-profit-factor').textContent = data.profit_factor.toFixed(2);
+                document.getElementById('analytics-total-pnl').textContent = `$${data.total_pnl.toFixed(2)}`;
+                document.getElementById('analytics-total-pnl').className = `stat-value ${data.total_pnl >= 0 ? 'positive' : 'negative'}`;
+                
+                document.getElementById('analytics-gross-profit').textContent = `$${data.gross_profit.toFixed(2)}`;
+                document.getElementById('analytics-gross-loss').textContent = `$${Math.abs(data.gross_loss).toFixed(2)}`;
+                document.getElementById('analytics-avg-win').textContent = `$${data.avg_win.toFixed(2)}`;
+                document.getElementById('analytics-avg-loss').textContent = `$${Math.abs(data.avg_loss).toFixed(2)}`;
+                
+                document.getElementById('analytics-max-dd').textContent = `${(data.max_drawdown * 100).toFixed(1)}%`;
+                document.getElementById('analytics-sharpe').textContent = data.sharpe_ratio.toFixed(2);
+                document.getElementById('analytics-best-trade').textContent = `$${data.best_trade.toFixed(2)}`;
+                document.getElementById('analytics-worst-trade').textContent = `$${data.worst_trade.toFixed(2)}`;
+                
+                // Create/update charts
+                createEquityChart(data.equity_curve);
+                createPnLChart(data.pnl_distribution);
+                createWinLossChart(data.wins, data.losses);
+                createSymbolChart(data.symbol_performance);
+                createTimelineChart(data.timeline);
+                
+            } catch (error) {
+                console.error('Error loading analytics:', error);
+            }
+        }
+
+        function createEquityChart(equityCurve) {
+            const ctx = document.getElementById('equity-chart').getContext('2d');
+            if (equityChart) equityChart.destroy();
+            
+            equityChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: equityCurve.map(d => d.date),
+                    datasets: [{
+                        label: 'Equity',
+                        data: equityCurve.map(d => d.equity),
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (context) => `$${context.parsed.y.toFixed(2)}`
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            ticks: {
+                                callback: (value) => `$${value.toFixed(0)}`
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function createPnLChart(pnlDist) {
+            const ctx = document.getElementById('pnl-chart').getContext('2d');
+            if (pnlChart) pnlChart.destroy();
+            
+            pnlChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: pnlDist.map(d => d.range),
+                    datasets: [{
+                        label: 'Trades',
+                        data: pnlDist.map(d => d.count),
+                        backgroundColor: pnlDist.map(d => d.range.includes('-') ? '#ef4444' : '#10b981')
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        function createWinLossChart(wins, losses) {
+            const ctx = document.getElementById('winloss-chart').getContext('2d');
+            if (winlossChart) winlossChart.destroy();
+            
+            winlossChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Wins', 'Losses'],
+                    datasets: [{
+                        data: [wins, losses],
+                        backgroundColor: ['#10b981', '#ef4444']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        function createSymbolChart(symbolPerf) {
+            const ctx = document.getElementById('symbol-chart').getContext('2d');
+            if (symbolChart) symbolChart.destroy();
+            
+            symbolChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: symbolPerf.map(s => s.symbol),
+                    datasets: [{
+                        label: 'P/L',
+                        data: symbolPerf.map(s => s.pnl),
+                        backgroundColor: symbolPerf.map(s => s.pnl >= 0 ? '#10b981' : '#ef4444')
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            ticks: {
+                                callback: (value) => `$${value.toFixed(0)}`
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function createTimelineChart(timeline) {
+            const ctx = document.getElementById('timeline-chart').getContext('2d');
+            if (timelineChart) timelineChart.destroy();
+            
+            timelineChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: timeline.map(d => d.date),
+                    datasets: [{
+                        label: 'Daily P/L',
+                        data: timeline.map(d => d.pnl),
+                        borderColor: '#3b82f6',
+                        backgroundColor: timeline.map(d => d.pnl >= 0 ? 'rgba(16, 185, 129, 0.5)' : 'rgba(239, 68, 68, 0.5)'),
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            ticks: {
+                                callback: (value) => `$${value.toFixed(0)}`
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // MLOps Functions
+        async function loadMLOps() {
+            try {
+                const response = await fetch('/api/mlops/status');
+                const data = await response.json();
+                
+                // Update model status cards
+                updateModelStatus('xgb', data.xgboost);
+                updateModelStatus('lstm', data.lstm);
+                updateModelStatus('ensemble', data.ensemble);
+                
+                // Update data info
+                document.getElementById('data-available').textContent = data.data.available ? 'Yes' : 'No';
+                document.getElementById('data-updated').textContent = data.data.last_updated || '-';
+                document.getElementById('features-count').textContent = data.data.features || '-';
+                document.getElementById('samples-count').textContent = data.data.samples || '-';
+                
+                // Update active model
+                document.getElementById('active-model').textContent = data.active_model || 'Technical Strategy';
+                
+                // Load evaluation results if available
+                loadEvaluationResults();
+                
+            } catch (error) {
+                console.error('Error loading MLOps:', error);
+            }
+        }
+
+        function updateModelStatus(prefix, modelData) {
+            if (!modelData) return;
+            
+            const statusEl = document.getElementById(`${prefix}-status`);
+            const accuracyEl = document.getElementById(`${prefix}-accuracy`);
+            const trainedEl = document.getElementById(`${prefix}-trained`);
+            const sizeEl = document.getElementById(`${prefix}-size`);
+            
+            if (modelData.exists) {
+                statusEl.textContent = 'Loaded';
+                statusEl.className = 'status-badge running';
+                accuracyEl.textContent = modelData.accuracy ? `${(modelData.accuracy * 100).toFixed(1)}%` : '-';
+                trainedEl.textContent = modelData.last_trained || '-';
+                sizeEl.textContent = modelData.size || '-';
+            } else {
+                statusEl.textContent = 'Not Found';
+                statusEl.className = 'status-badge stopped';
+                accuracyEl.textContent = '-';
+                trainedEl.textContent = '-';
+                sizeEl.textContent = '-';
+            }
+        }
+
+        async function trainModel(modelType) {
+            const statusEl = document.getElementById(`${modelType === 'xgboost' ? 'xgb' : modelType}-training-status`);
+            statusEl.textContent = '⏳ Training in progress...';
+            statusEl.style.color = '#3b82f6';
+            
+            addTrainingLog(`Starting ${modelType.toUpperCase()} training...`);
+            
+            try {
+                const response = await fetch('/api/mlops/train', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({model: modelType})
+                });
+                
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    statusEl.textContent = '✅ Training complete!';
+                    statusEl.style.color = '#10b981';
+                    addTrainingLog(`${modelType.toUpperCase()} training completed successfully`);
+                    addTrainingLog(`Accuracy: ${(data.metrics.accuracy * 100).toFixed(2)}%`);
+                    loadMLOps(); // Refresh status
+                } else {
+                    statusEl.textContent = '❌ Training failed';
+                    statusEl.style.color = '#ef4444';
+                    addTrainingLog(`${modelType.toUpperCase()} training failed: ${data.message}`);
+                }
+            } catch (error) {
+                statusEl.textContent = '❌ Error occurred';
+                statusEl.style.color = '#ef4444';
+                addTrainingLog(`Error training ${modelType}: ${error.message}`);
+            }
+        }
+
+        async function evaluateModel(modelType) {
+            addTrainingLog(`Evaluating ${modelType.toUpperCase()} model...`);
+            
+            try {
+                const response = await fetch(`/api/mlops/evaluate/${modelType}`);
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    addTrainingLog(`${modelType.toUpperCase()} Evaluation:`);
+                    addTrainingLog(`  Accuracy: ${(data.metrics.accuracy * 100).toFixed(2)}%`);
+                    addTrainingLog(`  F1 Score: ${data.metrics.f1_score.toFixed(4)}`);
+                    addTrainingLog(`  Win Rate: ${(data.metrics.win_rate * 100).toFixed(2)}%`);
+                    loadEvaluationResults(); // Refresh comparison table
+                } else {
+                    addTrainingLog(`Evaluation failed: ${data.message}`);
+                }
+            } catch (error) {
+                addTrainingLog(`Error evaluating ${modelType}: ${error.message}`);
+            }
+        }
+
+        async function trainAllModels() {
+            addTrainingLog('='.repeat(60));
+            addTrainingLog('Starting full training pipeline...');
+            addTrainingLog('='.repeat(60));
+            
+            // Train in sequence
+            await trainModel('xgboost');
+            await new Promise(resolve => setTimeout(resolve, 2000));
+            await trainModel('lstm');
+            await new Promise(resolve => setTimeout(resolve, 2000));
+            await trainModel('ensemble');
+            
+            addTrainingLog('='.repeat(60));
+            addTrainingLog('All models trained successfully!');
+            addTrainingLog('='.repeat(60));
+        }
+
+        async function evaluateAllModels() {
+            addTrainingLog('='.repeat(60));
+            addTrainingLog('Evaluating all models...');
+            addTrainingLog('='.repeat(60));
+            
+            await evaluateModel('xgboost');
+            await evaluateModel('lstm');
+            await evaluateModel('ensemble');
+            
+            addTrainingLog('='.repeat(60));
+            addTrainingLog('Evaluation complete!');
+            addTrainingLog('='.repeat(60));
+        }
+
+        async function extractData() {
+            const statusEl = document.getElementById('data-extraction-status');
+            statusEl.textContent = '⏳ Extracting data from MT5...';
+            statusEl.style.color = '#3b82f6';
+            
+            addTrainingLog('Starting data extraction...');
+            
+            try {
+                const response = await fetch('/api/mlops/extract-data', {method: 'POST'});
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    statusEl.textContent = '✅ Data extracted successfully!';
+                    statusEl.style.color = '#10b981';
+                    addTrainingLog(`Extracted ${data.samples} samples`);
+                    loadMLOps();
+                } else {
+                    statusEl.textContent = '❌ Extraction failed';
+                    statusEl.style.color = '#ef4444';
+                    addTrainingLog(`Data extraction failed: ${data.message}`);
+                }
+            } catch (error) {
+                statusEl.textContent = '❌ Error occurred';
+                statusEl.style.color = '#ef4444';
+                addTrainingLog(`Error: ${error.message}`);
+            }
+        }
+
+        async function prepareFeatures() {
+            const statusEl = document.getElementById('feature-prep-status');
+            statusEl.textContent = '⏳ Preparing features...';
+            statusEl.style.color = '#3b82f6';
+            
+            addTrainingLog('Starting feature engineering...');
+            
+            try {
+                const response = await fetch('/api/mlops/prepare-features', {method: 'POST'});
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    statusEl.textContent = '✅ Features prepared!';
+                    statusEl.style.color = '#10b981';
+                    addTrainingLog(`Prepared ${data.features} features`);
+                    loadMLOps();
+                } else {
+                    statusEl.textContent = '❌ Preparation failed';
+                    statusEl.style.color = '#ef4444';
+                    addTrainingLog(`Feature preparation failed: ${data.message}`);
+                }
+            } catch (error) {
+                statusEl.textContent = '❌ Error occurred';
+                statusEl.style.color = '#ef4444';
+                addTrainingLog(`Error: ${error.message}`);
+            }
+        }
+
+        async function deployModel() {
+            const selectedModel = document.querySelector('input[name="deploy-model"]:checked').value;
+            const statusEl = document.getElementById('deployment-status');
+            
+            statusEl.textContent = `⏳ Deploying ${selectedModel} model...`;
+            statusEl.style.color = '#3b82f6';
+            
+            addTrainingLog(`Deploying ${selectedModel} model...`);
+            
+            try {
+                const response = await fetch('/api/mlops/deploy', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({model: selectedModel})
+                });
+                
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    statusEl.textContent = `✅ ${selectedModel} model deployed! Restart bot to use new model.`;
+                    statusEl.style.color = '#10b981';
+                    addTrainingLog(`${selectedModel} model deployed successfully`);
+                    addTrainingLog('⚠️ Restart bot to activate new model');
+                    loadMLOps();
+                } else {
+                    statusEl.textContent = `❌ Deployment failed: ${data.message}`;
+                    statusEl.style.color = '#ef4444';
+                    addTrainingLog(`Deployment failed: ${data.message}`);
+                }
+            } catch (error) {
+                statusEl.textContent = `❌ Error: ${error.message}`;
+                statusEl.style.color = '#ef4444';
+                addTrainingLog(`Error: ${error.message}`);
+            }
+        }
+
+        async function loadEvaluationResults() {
+            try {
+                const response = await fetch('/api/mlops/evaluation-results');
+                const data = await response.json();
+                
+                if (data.results && Object.keys(data.results).length > 0) {
+                    const tbody = document.getElementById('model-comparison-body');
+                    tbody.innerHTML = '';
+                    
+                    for (const [model, metrics] of Object.entries(data.results)) {
+                        const row = document.createElement('tr');
+                        row.style.borderBottom = '1px solid #334155';
+                        row.innerHTML = `
+                            <td style="padding: 10px;">${model}</td>
+                            <td style="padding: 10px; text-align: center;">${(metrics.accuracy * 100).toFixed(1)}%</td>
+                            <td style="padding: 10px; text-align: center;">${(metrics.precision * 100).toFixed(1)}%</td>
+                            <td style="padding: 10px; text-align: center;">${(metrics.recall * 100).toFixed(1)}%</td>
+                            <td style="padding: 10px; text-align: center;">${metrics.f1_score.toFixed(3)}</td>
+                            <td style="padding: 10px; text-align: center;">${(metrics.win_rate * 100).toFixed(1)}%</td>
+                            <td style="padding: 10px; text-align: center;">${metrics.profit_factor.toFixed(2)}</td>
+                        `;
+                        tbody.appendChild(row);
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading evaluation results:', error);
+            }
+        }
+
+        function addTrainingLog(message) {
+            const logsEl = document.getElementById('training-logs');
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.textContent = `[${timestamp}] ${message}`;
+            logEntry.style.marginBottom = '5px';
+            logsEl.appendChild(logEntry);
+            logsEl.scrollTop = logsEl.scrollHeight;
+        }
+
+        // Drift Detection Functions
+        async function checkDrift() {
+            try {
+                addTrainingLog('Checking for model drift...');
+                
+                const response = await fetch('/api/mlops/drift');
+                const data = await response.json();
+                
+                // Hide no data message
+                document.getElementById('drift-no-data').style.display = 'none';
+                
+                if (data.status === 'no_data' || data.status === 'no_live_data' || data.status === 'no_database') {
+                    // Show message
+                    document.getElementById('drift-no-data').style.display = 'block';
+                    document.getElementById('drift-no-data').innerHTML = `
+                        <div style="font-size: 48px; margin-bottom: 15px;">📊</div>
+                        <div style="font-size: 16px; margin-bottom: 10px;">${data.message}</div>
+                    `;
+                    document.getElementById('drift-overall-status').style.display = 'none';
+                    document.getElementById('drift-analysis-container').style.display = 'none';
+                    addTrainingLog(`Drift check: ${data.message}`);
+                    return;
+                }
+                
+                // Show overall status
+                const overallStatus = document.getElementById('drift-overall-status');
+                overallStatus.style.display = 'block';
+                
+                const statusIcon = document.getElementById('drift-status-icon');
+                const statusTitle = document.getElementById('drift-status-title');
+                const statusMessage = document.getElementById('drift-status-message');
+                
+                // Update based on overall status
+                if (data.overall_status === 'critical') {
+                    statusIcon.textContent = '🚨';
+                    statusTitle.textContent = 'Critical Drift Detected';
+                    statusTitle.style.color = '#ef4444';
+                    statusMessage.textContent = data.overall_message;
+                    overallStatus.style.borderLeft = '4px solid #ef4444';
+                } else if (data.overall_status === 'warning') {
+                    statusIcon.textContent = '⚠️';
+                    statusTitle.textContent = 'Warning: Drift Detected';
+                    statusTitle.style.color = '#f59e0b';
+                    statusMessage.textContent = data.overall_message;
+                    overallStatus.style.borderLeft = '4px solid #f59e0b';
+                } else {
+                    statusIcon.textContent = '✅';
+                    statusTitle.textContent = 'System Healthy';
+                    statusTitle.style.color = '#10b981';
+                    statusMessage.textContent = data.overall_message;
+                    overallStatus.style.borderLeft = '4px solid #10b981';
+                }
+                
+                // Update trade count
+                document.getElementById('drift-trades-analyzed').textContent = data.live_trades_analyzed;
+                document.getElementById('drift-period').textContent = data.analysis_period_days;
+                
+                // Show drift analysis table
+                const analysisContainer = document.getElementById('drift-analysis-container');
+                analysisContainer.style.display = 'block';
+                
+                const tbody = document.getElementById('drift-analysis-body');
+                tbody.innerHTML = '';
+                
+                // Populate drift analysis
+                for (const [model, analysis] of Object.entries(data.drift_analysis)) {
+                    const row = document.createElement('tr');
+                    row.style.borderBottom = '1px solid #334155';
+                    
+                    // Determine drift level color
+                    let driftColor = '#10b981'; // green
+                    let driftBadge = 'Low';
+                    if (analysis.drift_level === 'high') {
+                        driftColor = '#ef4444'; // red
+                        driftBadge = 'High';
+                    } else if (analysis.drift_level === 'medium') {
+                        driftColor = '#f59e0b'; // orange
+                        driftBadge = 'Medium';
+                    }
+                    
+                    row.innerHTML = `
+                        <td style="padding: 10px;">${model}</td>
+                        <td style="padding: 10px; text-align: center;">${(analysis.training_accuracy * 100).toFixed(1)}%</td>
+                        <td style="padding: 10px; text-align: center;">${(analysis.live_accuracy * 100).toFixed(1)}%</td>
+                        <td style="padding: 10px; text-align: center;">${analysis.accuracy_drift_pct.toFixed(1)}%</td>
+                        <td style="padding: 10px; text-align: center;">
+                            <span style="padding: 4px 12px; border-radius: 12px; background: ${driftColor}; color: white; font-size: 12px; font-weight: 600;">
+                                ${driftBadge}
+                            </span>
+                        </td>
+                        <td style="padding: 10px;">${analysis.recommendation}</td>
+                    `;
+                    tbody.appendChild(row);
+                }
+                
+                addTrainingLog(`Drift check complete: ${data.overall_status}`);
+                
+            } catch (error) {
+                console.error('Error checking drift:', error);
+                addTrainingLog(`Error checking drift: ${error.message}`);
+            }
+        }
+
+        // Auto-check drift when MLOps tab is loaded
+        const originalLoadMLOps = loadMLOps;
+        loadMLOps = async function() {
+            await originalLoadMLOps();
+            // Auto-check drift after loading status
+            setTimeout(checkDrift, 1000);
+        };
+    </script>
+
+    <!-- Chart.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</body>
+</html>

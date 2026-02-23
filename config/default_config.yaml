@@ -1,0 +1,166 @@
+backtesting:
+  initial_balance: 10000
+  max_positions: 5
+  risk_per_trade: 1.0
+dashboard:
+  enabled: true
+  host: 0.0.0.0
+  port: 5000
+  update_interval: 5
+data:
+  cache_duration: 300
+  cache_enabled: true
+  historical_bars: 1000
+  min_tick_interval: 0.1
+  tick_based: true
+  update_interval: 1
+database:
+  enabled: true
+  path: data/trading.db
+  save_metrics: true
+  save_signals: true
+  save_trades: true
+filters:
+  extreme_price:
+    enabled: true
+    threshold: 3.0
+  market_regime:
+    enabled: true
+    max_volatility: 3.0
+    min_volatility: 0.5
+  spread:
+    enabled: true
+    max_spread:
+      XAGUSD: 5
+      XAUUSD: 30
+  trading_hours:
+    allowed_hours:
+    - 8
+    - 9
+    - 10
+    - 11
+    - 12
+    - 13
+    - 14
+    - 15
+    - 16
+    - 17
+    - 18
+    - 19
+    - 20
+    enabled: true
+logging:
+  console: true
+  file: logs/trading.log
+  level: INFO
+  log_signals: true
+  log_trades: true
+market_regime:
+  avoid_extreme_volatility: true
+  avoid_ranging: true
+  enabled: true
+  min_trend_strength: 20
+ml:
+  ensemble:
+    voting_method: weighted
+    weights:
+      lstm: 0.4
+      technical: 0.2
+      xgboost: 0.4
+  lstm:
+    model_path: data/models/lstm_model.h5
+    sequence_length: 60
+    threshold: 0.6
+  use_ensemble: true
+  use_lstm: true
+  use_xgboost: true
+  xgboost:
+    model_path: data/models/xgboost_model.pkl
+    threshold: 0.6
+multi_timeframe:
+  enabled: true
+  min_agreement: 0.6
+  timeframes:
+  - M5
+  - M15
+  - M30
+notifications:
+  email:
+    enabled: false
+    password: ''
+    smtp_port: 587
+    smtp_server: smtp.gmail.com
+    to_address: ''
+    username: ''
+  telegram:
+    bot_token: ''
+    chat_id: ''
+    enabled: false
+orders:
+  max_retries: 3
+  retry_delay: 1
+  slippage: 10
+  trailing_stop_pips: 50
+  use_trailing_stop: true
+pattern_recognition:
+  enabled: true
+  use_candlestick: true
+  use_support_resistance: true
+position_sizing:
+  base_lot_size: 0.01
+  max_lot_size: 1.0
+  method: volatility_adaptive
+  volatility_window: 20
+risk:
+  max_daily_loss: 5
+  max_drawdown: 10
+  min_risk_reward: 1.5
+  risk_percentage: 0.5
+  use_volatility_sizing: true
+strategy:
+  indicators:
+    adx:
+      period: 14
+      threshold: 25
+    atr:
+      period: 14
+    ema:
+      periods:
+      - 20
+      - 50
+      - 200
+    macd:
+      fast: 12
+      signal: 9
+      slow: 26
+    rsi:
+      overbought: 70
+      oversold: 30
+      period: 14
+  timeframes:
+  - M1
+  - M5
+  - M15
+  - M30
+  type: ensemble
+  use_multi_timeframe: true
+trading:
+  bot_mode: realtime
+  magic_number: 123456
+  max_positions: 50
+  mode: demo
+  symbols:
+  - XAUUSD
+  - XAGUSD
+  - EURUSD
+  - GBPUSD
+  - USDJPY
+  - BTCUSD
+  - ETHUSD
+  timeframe: M5
+volatility_sizing:
+  enabled: true
+  extreme_vol_multiplier: 0.5
+  high_vol_multiplier: 0.7
+  low_vol_multiplier: 1.2
+  normal_vol_multiplier: 1

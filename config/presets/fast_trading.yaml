@@ -1,0 +1,53 @@
+# GEM Trading V2 - Fast Trading Preset
+# Optimized for M5 timeframe with quick reactions
+
+# Trading Settings
+trading:
+  mode: demo
+  symbols:
+    - XAUUSD
+    - XAGUSD
+  timeframe: M5  # 5-minute
+  max_positions: 5
+
+# Risk Management
+risk:
+  risk_percentage: 1.0
+  max_daily_loss: 5.0
+  max_drawdown: 10.0
+  min_risk_reward: 1.5
+
+# Strategy Settings
+strategy:
+  type: technical
+  
+  indicators:
+    rsi:
+      period: 10
+      overbought: 70
+      oversold: 30
+    macd:
+      fast: 8
+      slow: 17
+      signal: 7
+    ema:
+      periods: [12, 26, 50]
+    atr:
+      period: 10
+    adx:
+      period: 10
+      threshold: 22
+
+# Data Management - FAST
+data:
+  cache_enabled: true
+  cache_duration: 10
+  historical_bars: 500
+  update_interval: 1  # 1 second updates
+  tick_based: true
+  min_tick_interval: 0.2  # Process ticks every 200ms
+
+# Logging
+logging:
+  level: INFO
+  file: logs/fast_trading.log
